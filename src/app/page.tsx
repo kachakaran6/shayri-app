@@ -11,10 +11,10 @@ import {
   ShayariEmptyState,
 } from "@/components/ShayariCard";
 import { ActionBar } from "@/components/ActionBar";
-import { AppearancePopover } from "@/components/AppearancePopover";
+import { MoreSheet } from "@/components/MoreSheet";
+import { SettingsSheet } from "@/components/SettingsSheet";
 import { FavouritesDrawer } from "@/components/FavouritesDrawer";
 import { FloatingPetals } from "@/components/FloatingPetals";
-import { InstallPrompt } from "@/components/InstallPrompt";
 import { Toast } from "@/components/Toast";
 
 function shuffleArray(array: number[]) {
@@ -33,6 +33,7 @@ export default function HomePage() {
   const [overrideShayariIndex, setOverrideShayariIndex] = useState<number | null>(null);
   const [direction, setDirection] = useState(1);
 
+  const [moreOpen, setMoreOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [favouritesOpen, setFavouritesOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -186,7 +187,7 @@ export default function HomePage() {
   // Desktop / tablet keyboard shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (settingsOpen || favouritesOpen) return;
+      if (moreOpen || settingsOpen || favouritesOpen) return;
       const target = e.target as HTMLElement | null;
       if (
         target &&
@@ -224,6 +225,7 @@ export default function HomePage() {
     handleCopyCurrent,
     handlePrevious,
     handleToggleLike,
+    moreOpen,
     settingsOpen,
     shuffleShayari,
   ]);
@@ -238,21 +240,31 @@ export default function HomePage() {
 
   const isLiked = currentShayari ? favourites.includes(currentShayari.id) : false;
   const totalCount = shayariList.length;
-  const progressRatio = totalCount > 0 ? ((currentIdx + 1) / totalCount) * 100 : 0;
 
   return (
-    <div className="relative flex min-h-[100dvh] flex-col justify-between bg-[var(--bg-desk)] text-[var(--ink-primary)] theme-transition">
+    <div className="theme-transition relative flex h-[100dvh] flex-col overflow-hidden bg-[var(--bg-desk)] text-[var(--ink-primary)]">
       <FloatingPetals enabled={particlesEnabled} />
       <Toast message={toastMessage} />
 
       <Header
         favouritesCount={favourites.length}
         onOpenFavourites={() => setFavouritesOpen(true)}
-        onToggleSettings={() => setSettingsOpen((prev) => !prev)}
-        settingsOpen={settingsOpen}
+        onOpenMore={() => setMoreOpen(true)}
+        moreOpen={moreOpen}
       />
 
-      <AppearancePopover
+      <MoreSheet
+        open={moreOpen}
+        onClose={() => setMoreOpen(false)}
+        justCopied={justCopied}
+        isExporting={isExporting}
+        onCopy={handleCopyCurrent}
+        onShare={handleShareCurrent}
+        onDownloadImage={handleDownloadImage}
+        onOpenSettings={() => setSettingsOpen(true)}
+      />
+
+      <SettingsSheet
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
         fontStep={fontStep}
@@ -274,90 +286,36 @@ export default function HomePage() {
         onCopyShayari={copyText}
       />
 
-      {/* Main Reading Canvas */}
-      <main className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 py-6 sm:px-6 sm:py-10">
-        <div className="w-full max-w-[640px]">
-          {totalCount === 0 ? (
-            <ShayariEmptyState onReset={() => window.location.reload()} />
-          ) : shuffledIndices.length === 0 || !currentShayari ? (
-            <ShayariCardSkeleton />
-          ) : (
-            <ShayariCard
-              ref={cardRef}
-              id={currentShayari.id}
-              text={currentShayari.text}
-              direction={direction}
-              fontStep={fontStep}
-              fontStyle={fontStyle}
-              paperStyle={paperStyle}
-              indexLabel={`${currentIdx + 1} / ${totalCount}`}
-              onNext={shuffleShayari}
-              onPrev={handlePrevious}
-              canGoPrev={history.length > 0}
-            />
-          )}
-
-          {/* Reading progress hairline */}
-          {totalCount > 0 && shuffledIndices.length > 0 && (
-            <div
-              className="mx-auto mt-5 flex max-w-[640px] items-center gap-3 px-2"
-              aria-hidden="true"
-            >
-              <div className="h-[2px] flex-1 overflow-hidden rounded-full bg-[var(--border-paper)]">
-                <div
-                  className="h-full rounded-full bg-[var(--accent)] transition-all duration-300"
-                  style={{ width: `${progressRatio}%` }}
-                />
-              </div>
-              <span className="text-[11px] font-medium tabular-nums text-[var(--ink-muted)]">
-                {currentIdx + 1} of {totalCount}
-              </span>
-            </div>
-          )}
-
-          {/* Desktop Action Bar & Keyboard Hints */}
-          <div className="mt-6 hidden sm:block">
-            <ActionBar
-              canGoPrev={history.length > 0}
-              isLiked={isLiked}
-              justCopied={justCopied}
-              isExporting={isExporting}
-              onPrev={handlePrevious}
-              onNext={shuffleShayari}
-              onToggleLike={handleToggleLike}
-              onCopy={handleCopyCurrent}
-              onShare={handleShareCurrent}
-              onDownloadImage={handleDownloadImage}
-            />
-            <p className="mt-3 text-center text-[11px] tracking-wide text-[var(--ink-muted)]">
-              Shortcuts: <kbd className="rounded border border-[var(--border-paper)] px-1.5 py-0.5 font-sans">←</kbd>{" "}
-              <kbd className="rounded border border-[var(--border-paper)] px-1.5 py-0.5 font-sans">→</kbd>{" "}
-              or <kbd className="rounded border border-[var(--border-paper)] px-1.5 py-0.5 font-sans">Space</kbd>{" "}
-              navigate · <kbd className="rounded border border-[var(--border-paper)] px-1.5 py-0.5 font-sans">L</kbd>{" "}
-              like · <kbd className="rounded border border-[var(--border-paper)] px-1.5 py-0.5 font-sans">C</kbd>{" "}
-              copy
-            </p>
-          </div>
-
-          <InstallPrompt />
-        </div>
+      {/* Locked Content Area: Card fills available space between header and bottom bar */}
+      <main className="relative z-10 flex flex-1 min-h-0 w-full flex-col items-center justify-center px-4 py-3 sm:px-6 sm:py-6">
+        {totalCount === 0 ? (
+          <ShayariEmptyState onReset={() => window.location.reload()} />
+        ) : shuffledIndices.length === 0 || !currentShayari ? (
+          <ShayariCardSkeleton />
+        ) : (
+          <ShayariCard
+            ref={cardRef}
+            id={currentShayari.id}
+            text={currentShayari.text}
+            direction={direction}
+            fontStep={fontStep}
+            fontStyle={fontStyle}
+            paperStyle={paperStyle}
+            indexLabel={`${currentIdx + 1} / ${totalCount}`}
+            onNext={shuffleShayari}
+            onPrev={handlePrevious}
+            canGoPrev={history.length > 0}
+          />
+        )}
       </main>
 
-      {/* Mobile Sticky Bottom Action Bar */}
-      <div className="sm:hidden">
-        <ActionBar
-          canGoPrev={history.length > 0}
-          isLiked={isLiked}
-          justCopied={justCopied}
-          isExporting={isExporting}
-          onPrev={handlePrevious}
-          onNext={shuffleShayari}
-          onToggleLike={handleToggleLike}
-          onCopy={handleCopyCurrent}
-          onShare={handleShareCurrent}
-          onDownloadImage={handleDownloadImage}
-        />
-      </div>
+      <ActionBar
+        canGoPrev={history.length > 0}
+        isLiked={isLiked}
+        onPrev={handlePrevious}
+        onNext={shuffleShayari}
+        onToggleLike={handleToggleLike}
+      />
     </div>
   );
 }
