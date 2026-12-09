@@ -1,26 +1,166 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-desk: #f1eadc;
+  --bg-paper: #faf6ee;
+  --bg-paper-alt: #f4ede0;
+  --bg-parchment: #f3e8d0;
+  --ink-primary: #2b211b;
+  --ink-secondary: #5c4b40;
+  --ink-muted: #705e52;
+  --accent: #a65638;
+  --accent-hover: #8f472c;
+  --accent-gold: #9e6e33;
+  --accent-soft: rgba(166, 86, 56, 0.11);
+  --border-paper: #e2d7c5;
+  --rule-line: rgba(155, 134, 108, 0.22);
+  --margin-line: rgba(176, 92, 62, 0.24);
+  --paper-shadow:
+    0 1px 2px rgba(43, 33, 27, 0.06),
+    0 10px 26px -6px rgba(43, 33, 27, 0.11),
+    0 24px 48px -12px rgba(43, 33, 27, 0.07);
+  --paper-stack-shadow:
+    0 2px 6px rgba(43, 33, 27, 0.05),
+    0 8px 20px -4px rgba(43, 33, 27, 0.07);
+  --grain-opacity: 0.04;
+}
+
+.dark {
+  --bg-desk: #0b0d10;
+  --bg-paper: #13161c;
+  --bg-paper-alt: #191d25;
+  --bg-parchment: #1a1814;
+  --ink-primary: #ede4d3;
+  --ink-secondary: #bdb2a0;
+  --ink-muted: #978d7d;
+  --accent: #d4a45a;
+  --accent-hover: #e0b46e;
+  --accent-gold: #d4a45a;
+  --accent-soft: rgba(212, 164, 90, 0.14);
+  --border-paper: #262b35;
+  --rule-line: rgba(212, 164, 90, 0.11);
+  --margin-line: rgba(212, 164, 90, 0.18);
+  --paper-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.35),
+    0 14px 36px -6px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.04);
+  --paper-stack-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(255, 255, 255, 0.03);
+  --grain-opacity: 0.05;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-desk: var(--bg-desk);
+  --color-paper: var(--bg-paper);
+  --color-paper-alt: var(--bg-paper-alt);
+  --color-ink: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-accent: var(--accent);
+  --color-accent-gold: var(--accent-gold);
+  --color-border-paper: var(--border-paper);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-playfair: var(--font-playfair), Georgia, serif;
+  --font-cormorant: var(--font-cormorant), Georgia, serif;
+  --font-lora: var(--font-lora), Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background-color: var(--bg-desk);
+  color: var(--ink-primary);
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-desk);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  min-height: 100dvh;
+  transition:
+    background-color 300ms ease,
+    color 300ms ease;
+  overflow-x: hidden;
+}
+
+/* Smooth 300ms theme transitions for paper elements */
+.theme-transition {
+  transition:
+    background-color 300ms ease,
+    color 300ms ease,
+    border-color 300ms ease,
+    box-shadow 300ms ease;
+}
+
+/* Subtle inline SVG noise texture for authentic stationery feel */
+.paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: var(--grain-opacity);
+}
+
+/* Ruled notebook lines */
+.paper-ruled {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 35px,
+    var(--rule-line) 35px,
+    var(--rule-line) 36px
+  );
+  background-position: 0 22px;
+}
+
+/* Aged parchment warm vignette */
+.paper-parchment {
+  background-color: var(--bg-parchment);
+  background-image: radial-gradient(
+    ellipse at center,
+    transparent 55%,
+    rgba(158, 110, 51, 0.11) 100%
+  );
+}
+
+/* Subtle deckle-edge / fine border feel */
+.paper-sheet {
+  box-shadow: var(--paper-shadow);
+}
+
+.paper-stack-back {
+  box-shadow: var(--paper-stack-shadow);
+}
+
+/* Safe area padding helpers */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.pt-safe {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-paper);
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
