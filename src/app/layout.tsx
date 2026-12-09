@@ -36,11 +36,10 @@ const lora = Lora({
 export const metadata: Metadata = {
   applicationName: "Shayaris",
   title: {
-    default: "Shayaris — Paper & Ink",
+    default: "Shayaris",
     template: "%s | Shayaris",
   },
-  description:
-    "Curated Hinglish Shayaris presented on fine textured stationery.",
+  description: "Curated Hinglish Shayaris.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,

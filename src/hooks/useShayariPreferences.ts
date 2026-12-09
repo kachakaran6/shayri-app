@@ -34,8 +34,8 @@ export function useShayariPreferences() {
   const [favourites, setFavourites] = useState<number[]>([]);
   const [fontStep, setFontStep] = useState<number>(DEFAULT_FONT_STEP);
   const [fontStyle, setFontStyleState] = useState<FontStyle>("playfair");
-  const [paperStyle, setPaperStyleState] = useState<PaperStyle>("ruled");
-  const [particlesEnabled, setParticlesEnabledState] = useState<boolean>(true);
+  const [paperStyle, setPaperStyleState] = useState<PaperStyle>("plain");
+  const [particlesEnabled, setParticlesEnabledState] = useState<boolean>(false);
 
   useEffect(() => {
     try {

@@ -1,7 +1,7 @@
 {
   "name": "Shayaris",
   "short_name": "Shayaris",
-  "description": "Curated Hinglish Shayaris on fine stationery — Paper & Ink.",
+  "description": "Curated Hinglish Shayaris.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
